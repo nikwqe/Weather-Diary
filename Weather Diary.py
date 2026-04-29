@@ -1,7 +1,7 @@
 # Weather Diary
 
 ## Автор
-Aparkina Nika
+Aparlina Nika
 
 ## Описание
 Консольное приложение для записи данных о погоде, фильтрации и построения графиков температуры.
@@ -34,7 +34,7 @@ class WeatherEntry:
             "precipitation": self.precipitation
         }
 
-   
+    @staticmethod
     def from_dict(data):
         return WeatherEntry(
             datetime.strptime(data["date"], "%Y-%m-%d"),
@@ -199,3 +199,52 @@ def filter_by_temperature(diary):
 
 if __name__ == "__main__":
     main()
+import unittest
+from models import WeatherEntry
+from utils import validate_date, validate_temperature
+from controller import WeatherDiary
+
+class TestWeatherDiary(unittest.TestCase):
+    def setUp(self):
+        self.diary = WeatherDiary()
+
+    def test_add_and_remove_entry(self):
+        date_str = "2024-04-25"
+        date_obj = validate_date(date_str)
+        entry = WeatherEntry(date_obj, 22.5, "Пасмурно", "Нет")
+        self.diary.add_entry(entry)
+        self.assertEqual(len(self.diary.entries), 1)
+
+        removed = self.diary.remove_entry(date_str)
+        self.assertEqual(removed, 1)
+        self.assertEqual(len(self.diary.entries), 0)
+
+    def test_filter_by_date(self):
+        date_str = "2024-04-25"
+        date_obj = validate_date(date_str)
+        entry1 = WeatherEntry(date_obj, 20, "Ясно", "Нет")
+        entry2 = WeatherEntry(date_obj, 25, "Облачно", "Мало")
+        self.diary.add_entry(entry1)
+        self.diary.add_entry(entry2)
+        result = self.diary.filter_by_date(date_str)
+        self.assertEqual(len(result), 2)
+
+    def test_filter_by_temperature(self):
+        date_obj = validate_date("2024-04-25")
+        entry1 = WeatherEntry(date_obj, 20, "Ясно", "Нет")
+        entry2 = WeatherEntry(date_obj, 25, "Облачно", "Мало")
+        self.diary.add_entry(entry1)
+        self.diary.add_entry(entry2)
+        result = self.diary.filter_by_temperature(20)
+        self.assertEqual(len(result), 1)
+
+    def test_invalid_date_parsing(self):
+        invalid = validate_date("2024-13-01")
+        self.assertIsNone(invalid)
+
+    def test_invalid_temperature_parsing(self):
+        invalid = validate_temperature("abc")
+        self.assertIsNone(invalid)
+
+if __name__ == "__main__":
+    unittest.main()
