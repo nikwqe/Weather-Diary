@@ -34,7 +34,7 @@ class WeatherEntry:
             "precipitation": self.precipitation
         }
 
-    @staticmethod
+   
     def from_dict(data):
         return WeatherEntry(
             datetime.strptime(data["date"], "%Y-%m-%d"),
